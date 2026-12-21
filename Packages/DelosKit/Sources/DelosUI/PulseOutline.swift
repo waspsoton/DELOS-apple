@@ -133,7 +133,7 @@ final class PulseOutlineView: UIView {
 
     func refresh() {
         guard let outline else { return }
-        driver.update(outline, size: bounds.size, scale: Double(window?.screen.scale ?? 1))
+        driver.update(outline, size: bounds.size, scale: window?.interfaceDisplayScale ?? 1)
     }
 }
 #endif

@@ -90,6 +90,17 @@ final class HomeArt {
 
     // MARK: Images
 
+    /// The longest side of a decoded game background: 2560 on iPhone, iPad and Mac, and 1600 on Apple TV, whose interface is
+    /// drawn at 1× (``TVInterfaceScale``) and whose unblurred background is ``HeroRender/sharpWidth`` wide. The blurred
+    /// background is only 420 wide anywhere, so 1600 is all the platform can show.
+    static var heroPixels: Int {
+        #if os(tvOS)
+        HeroRender.sharpWidth
+        #else
+        2560
+        #endif
+    }
+
     /// The SteamGridDB image of [kind], decoded; nil when there is none. Kept by the game's own artwork revision
     /// (``ArtworkStore/revision(hostID:appID:)``): another game's download keeps this decoded image, so the screens that show it
     /// do not see a new image and fade or slide it in again.
@@ -97,7 +108,7 @@ final class HomeArt {
         let key = sgdbKey(hostID: hostID, appID: appID, kind: kind)
         if let image = images[key] { return image }
         guard let data = await artwork.image(hostID: hostID, appID: appID, kind: kind),
-              let image = await Self.decode(data, maxPixels: kind == .logo ? 1200 : kind == .hero ? 2560 : 1500) else { return nil }
+              let image = await Self.decode(data, maxPixels: kind == .logo ? 1200 : kind == .hero ? heroPixels : 1500) else { return nil }
         images[key] = image
         return image
     }
@@ -108,7 +119,7 @@ final class HomeArt {
         guard let bundled = BundledArtwork.kind(app) else { return await image(hostID: hostID, appID: app.id, kind: kind) }
         let key = "bundled/\(bundled.rawValue)/\(kind.rawValue)"
         if let image = images[key] { return image }
-        guard let image = await BundledArtwork.image(bundled, kind, maxPixels: kind == .hero ? 2560 : 1500) else { return nil }
+        guard let image = await BundledArtwork.image(bundled, kind, maxPixels: kind == .hero ? heroPixels : 1500) else { return nil }
         images[key] = image
         return image
     }

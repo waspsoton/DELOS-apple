@@ -96,7 +96,7 @@ final class AmbientMetalView: UIView {
 
     override func didMoveToWindow() {
         super.didMoveToWindow()
-        renderer.layer.contentsScale = window?.screen.scale ?? 1
+        renderer.layer.contentsScale = window?.interfaceDisplayScale ?? 1
         if window != nil { renderer.start(link: CADisplayLink(target: renderer, selector: #selector(AmbientRenderer.tick(_:)))) } else { renderer.stop() }
     }
 
